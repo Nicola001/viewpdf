@@ -1,0 +1,16 @@
+# dipendenze e strumenti
+node_modules/
+.impeccable/
+
+# generati dalla build (npm run build / prebuild, tauri/prepara.js)
+/renderer.js
+/worker.js
+/motore.js
+/pdfium.wasm
+tauri/dist/
+tauri/src-tauri/target/
+
+# installer e copie di sicurezza locali (gli installer stanno nelle release)
+dist/
+dist-tauri/
+backup-*/

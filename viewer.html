@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'">
+<title>ViewPDF</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="viewer" tabindex="0" aria-label="Documento">
+    <div id="pages"></div>
+  </div>
+
+  <div id="empty">
+    <div class="sheet-stack">
+      <section class="sheet">
+        <div class="sheet-brand"><img src="logo.svg" alt=""><span>ViewPDF</span></div>
+        <h1>Apri un PDF</h1>
+        <p>Trascina qui il file, oppure sceglilo dal disco.</p>
+        <button class="btn primary" id="emptyOpen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Scegli un file</button>
+        <button class="btn quiet" id="emptyDefault" type="button" hidden>Apri sempre i PDF con ViewPDF</button>
+        <dl class="keys">
+          <div><dt>Apri</dt><dd><kbd>Ctrl</kbd><kbd>O</kbd></dd></div>
+          <div><dt>Ingrandisci</dt><dd><kbd>Ctrl</kbd><kbd>+</kbd></dd></div>
+          <div><dt>Riduci</dt><dd><kbd>Ctrl</kbd><kbd>−</kbd></dd></div>
+          <div><dt>Adatta alla larghezza</dt><dd><kbd>Ctrl</kbd><kbd>0</kbd></dd></div>
+        </dl>
+      </section>
+    </div>
+  </div>
+
+  <div id="dragStrip"></div>
+  <div id="winGlass" aria-hidden="true"></div>
+  <div id="filo" aria-hidden="true"></div>
+
+  <div id="bar" role="toolbar" aria-label="Comandi del documento">
+    <div class="brand"><img src="logo.svg" alt=""><span>ViewPDF</span></div>
+    <div id="tabs" role="tablist" aria-label="Documenti aperti"></div>
+    <div class="doc-controls">
+      <i class="sep" aria-hidden="true"></i>
+      <button class="ic" id="zoomOut" type="button" title="Riduci (Ctrl −)" aria-label="Riduci" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button class="ic" id="zoomVal" type="button" title="Adatta alla larghezza" disabled>100%</button>
+      <button class="ic" id="zoomIn" type="button" title="Ingrandisci (Ctrl +)" aria-label="Ingrandisci" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="ic" id="fitBtn" type="button" title="Adatta alla larghezza (Ctrl 0)" aria-label="Adatta alla larghezza" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14M20 5v14M8 12h8M10.5 9.5 8 12l2.5 2.5M13.5 9.5 16 12l-2.5 2.5"/></svg></button>
+      <i class="sep" aria-hidden="true"></i>
+      <button class="btn primary" id="openBtn" type="button" title="Apri un PDF (Ctrl O)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Apri</span></button>
+    </div>
+  </div>
+
+  <div id="pageChip" aria-hidden="true"></div>
+  <div id="progress"><div id="progressBar"></div></div>
+  <div id="drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Rilascia per aprire il PDF</div>
+  <div id="defaultPrompt" role="group" aria-label="App predefinita per i PDF">
+    <span id="defaultText" role="status"></span>
+    <button class="btn primary" id="defaultSet" type="button">Imposta come predefinita</button>
+    <button class="btn quiet" id="defaultLater" type="button">Non ora</button>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+@font-face{
+  font-family:"Manrope";
+  src:url("fonts/manrope-latin-wght-normal.woff2") format("woff2");
+  font-weight:200 800;font-display:swap;
+}
+
+:root{
+  /* Neutral scale: ten steps with a blue bias. Everything below derives from it. */
+  --n1:#F5F7FA; --n2:#E9EDF3; --n3:#D6DCE6; --n4:#B4BDCB; --n5:#8C97A8;
+  --n6:#667184; --n7:#4A5364; --n8:#2C3341; --n9:#161A23; --n10:#0B0D12;
+
+  --hair:1px;                     /* one physical pixel, updated from devicePixelRatio */
+  --gutter:12px;                  /* read by fitScale(): the fit never overflows the window */
+  --bar-top:4px; --bar-h:40px;    /* centred on the 48px window-controls overlay */
+  --t:220ms; --ease:cubic-bezier(.16,1,.3,1);
+
+  /* Light: fog glass */
+  --ground:#DDE3EC;
+  --light-a:#EEF2F7; --light-b:#D3DBE6; --beam:rgba(255,255,255,.55);
+  --glass:rgba(245,247,250,.74);
+  --glass-solid:#F5F7FA;
+  --ink:var(--n10); --muted:#3A4252;
+  --hover:rgba(11,13,18,.08); --press:rgba(11,13,18,.14);
+  --edge:rgba(11,13,18,.18); --sheen:rgba(255,255,255,.75);
+  --shadow:rgba(30,40,60,.3);
+  --accent:#0B66BF; --accent-hover:#0A5AA9; --accent-ink:#FFFFFF;
+  --plate-back:linear-gradient(180deg,rgba(138,203,255,.85),rgba(60,143,214,.7));
+  --plate-front:linear-gradient(180deg,rgba(255,255,255,.92),rgba(201,230,255,.72));
+  --page-shadow:0 1px 2px rgba(30,40,60,.22), 0 14px 34px -14px rgba(30,40,60,.42);
+  --thumb:rgba(11,13,18,.32); --thumb-hover:rgba(11,13,18,.5);
+  --err-glass:rgba(254,236,233,.92); --err-ink:#8A1C12;
+  --close:#B23A2C; --close-bg:rgba(190,48,32,.12); --close-bg-press:rgba(190,48,32,.2);
+  --kbd:rgba(11,13,18,.07);
+  --filo:rgba(44,51,65,.78); --filo-edge:rgba(255,255,255,.75);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    /* Dark: smoked glass */
+    --ground:var(--n10);
+    --light-a:#141B2A; --light-b:#0B0D12; --beam:rgba(124,196,255,.09);
+    --glass:rgba(17,21,29,.7);
+    --glass-solid:#161A23;
+    --ink:var(--n1); --muted:var(--n3);
+    --hover:rgba(245,247,250,.11); --press:rgba(245,247,250,.18);
+    --edge:rgba(245,247,250,.2); --sheen:rgba(245,247,250,.16);
+    --shadow:rgba(0,0,0,.5);
+    --accent:#7CC4FF; --accent-hover:#9AD2FF; --accent-ink:#08111C;
+    --plate-back:linear-gradient(180deg,rgba(90,160,225,.5),rgba(47,111,168,.34));
+    --plate-front:linear-gradient(180deg,rgba(201,230,255,.34),rgba(124,196,255,.16));
+    --page-shadow:0 1px 2px rgba(0,0,0,.6), 0 18px 44px -14px rgba(0,0,0,.85);
+    --thumb:rgba(245,247,250,.3); --thumb-hover:rgba(245,247,250,.48);
+    --err-glass:rgba(66,20,16,.92); --err-ink:#FFD5CF;
+    --close:#F48E80; --close-bg:rgba(255,120,100,.16); --close-bg-press:rgba(255,120,100,.26);
+    --kbd:rgba(245,247,250,.1);
+    --filo:rgba(17,21,29,.82); --filo-edge:rgba(245,247,250,.4);
+    color-scheme:dark;
+  }
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  font:500 .875rem/1.45 "Manrope","Segoe UI",system-ui,sans-serif;   /* no Segoe UI Variable: while Manrope is still on its way, that 1.85 MB system font cost ~27 ms of the first layout */
+  -webkit-font-smoothing:antialiased;
+  color:var(--ink);overflow:hidden;user-select:none;
+  background:
+    linear-gradient(115deg,transparent 28%,var(--beam) 42%,transparent 58%),
+    linear-gradient(115deg,var(--light-a),var(--light-b) 55%,var(--ground));
+}
+button{font:inherit;color:inherit}
+::selection{background:var(--accent);color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* The one glass material */
+#bar,#winGlass,#filo,#pageChip,.sheet,#toast,#drop,#defaultPrompt{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+  border:var(--hair) solid var(--edge);
+  box-shadow:inset 0 var(--hair) 0 var(--sheen), 0 10px 26px -12px var(--shadow);
+}
+
+/* ---------- document ---------- */
+/* The scrollbar's space is always reserved: the width available to the page does not
+   depend on whether the bar is there, so the fit is right the first time. */
+#viewer{position:fixed;inset:0;overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;touch-action:pan-x pan-y;outline:none}
+.kbd-nav #viewer:focus{outline:2px solid var(--accent);outline-offset:-2px}
+#viewer::-webkit-scrollbar{width:12px;height:12px}
+#viewer::-webkit-scrollbar-track{background:transparent}
+#viewer::-webkit-scrollbar-track:vertical{margin-top:48px}
+#viewer::-webkit-scrollbar-thumb{background:var(--thumb);background-clip:padding-box;border:3px solid transparent;border-radius:6px}
+#viewer::-webkit-scrollbar-thumb:hover{background:var(--thumb-hover);background-clip:padding-box;border:3px solid transparent}
+#viewer::-webkit-scrollbar-corner{background:transparent}
+#pages{display:flex;flex-direction:column;align-items:center;gap:var(--gutter);padding:0 var(--gutter) var(--gutter);min-width:min-content}
+.page{position:relative;flex:0 0 auto;overflow:hidden;background:#fff;border-radius:2px;box-shadow:var(--page-shadow);content-visibility:auto;contain-intrinsic-size:auto 900px}
+.page .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--n6);font-size:.8125rem;font-variant-numeric:tabular-nums}
+
+/* ---------- window chrome ---------- */
+#dragStrip{position:fixed;left:0;top:0;right:0;height:8px;z-index:9;-webkit-app-region:drag}
+body:not(.hud-off) #dragStrip{height:48px}
+#winGlass{
+  position:fixed;top:0;right:0;z-index:9;border-bottom-left-radius:12px;
+  height:env(titlebar-area-height,48px);
+  width:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw));
+}
+
+/* ---------- the HUD ---------- */
+#bar{
+  position:fixed;z-index:10;left:50%;top:var(--bar-top);height:var(--bar-h);
+  max-width:calc(100vw - 320px);
+  display:flex;align-items:center;gap:4px;padding:0 4px 0 10px;border-radius:13px;
+  transform:translateX(-50%);-webkit-app-region:drag;
+  transition:transform var(--t) var(--ease),opacity var(--t) var(--ease);
+}
+.hud-off #bar{transform:translate(-50%,calc(-100% - 8px));opacity:0;pointer-events:none;-webkit-app-region:no-drag}
+.brand{display:flex;align-items:center;gap:8px;flex:0 0 auto;font-weight:700;font-size:.875rem;letter-spacing:-.01em;padding-right:6px}
+.brand img{width:22px;height:22px;display:block}
+/* One tab per open PDF, in the glass bar. Too many to fit: the strip scrolls. */
+#tabs{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:2px;padding:0 4px;overflow-x:auto;scrollbar-width:none;-webkit-app-region:no-drag}
+#tabs::-webkit-scrollbar{display:none}
+#tabs:empty{display:none}
+/* more tabs past an edge: that edge fades out */
+#tabs.more-l{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px)}
+#tabs.more-r{-webkit-mask-image:linear-gradient(to left,transparent,#000 28px)}
+#tabs.more-l.more-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+.tab{
+  flex:0 1 auto;min-width:80px;max-width:220px;height:30px;display:flex;align-items:center;gap:2px;padding:0 3px 0 10px;
+  border-radius:8px;color:var(--muted);font-size:.8125rem;cursor:pointer;
+  transition:background-color var(--t) var(--ease),color var(--t) var(--ease);
+}
+.tab:hover{background:var(--hover);color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--press);color:var(--ink);font-weight:600}
+.tab-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* The x is the error red of the glass, muted: always readable, never loud.
+   Full strength on the open tab and under the pointer, softer on the others. */
+.tab-close{
+  flex:0 0 auto;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;
+  border:0;border-radius:6px;background:transparent;color:var(--close);cursor:pointer;opacity:.72;
+  transition:opacity var(--t) var(--ease),background-color var(--t) var(--ease),color var(--t) var(--ease);
+}
+.tab:hover .tab-close,.tab[aria-selected="true"] .tab-close{opacity:1}
+.tab-close:hover{opacity:1;background:var(--close-bg);color:var(--err-ink)}
+.tab-close:active{background:var(--close-bg-press)}
+.tab-close svg{width:14px;height:14px;stroke-width:2.4}
+.doc-controls{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+body:not(.has-doc) .doc-controls{display:none}
+body:not(.has-doc) .brand{padding-right:10px}
+.sep{width:var(--hair);height:20px;background:var(--edge);margin:0 6px;flex:0 0 auto}
+
+.ic{
+  display:inline-flex;align-items:center;justify-content:center;height:32px;min-width:32px;padding:0 6px;
+  border:0;border-radius:9px;background:transparent;cursor:pointer;-webkit-app-region:no-drag;
+  transition:background-color var(--t) var(--ease);
+}
+.ic:hover{background:var(--hover)}
+.ic:active{background:var(--press)}
+.ic:disabled{opacity:.4;cursor:default;background:transparent}
+.ic svg{width:17px;height:17px}
+#zoomVal{width:58px;padding:0;font-weight:700;font-size:.8125rem;font-variant-numeric:tabular-nums}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;height:32px;padding:0 12px 0 10px;
+  border:0;border-radius:9px;cursor:pointer;font-weight:700;font-size:.8125rem;-webkit-app-region:no-drag;
+  transition:background-color var(--t) var(--ease);
+}
+.btn svg{width:16px;height:16px}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn.quiet{background:transparent;color:var(--ink);padding:0 12px}
+.btn.quiet:hover{background:var(--hover)}
+.btn.quiet:active{background:var(--press)}
+.btn[hidden]{display:none}
+
+#filo{
+  position:fixed;z-index:10;left:50%;top:5px;width:120px;height:4px;margin-left:-60px;border-radius:2px;
+  background:var(--filo);border:0;-webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:0 0 0 var(--hair) var(--filo-edge);
+  opacity:0;pointer-events:none;transition:opacity var(--t) var(--ease);
+}
+.hud-off #filo{opacity:1}
+
+#pageChip{
+  position:fixed;z-index:8;left:12px;bottom:12px;height:30px;padding:0 11px;border-radius:9px;
+  display:flex;align-items:center;gap:5px;font-weight:700;font-size:.8125rem;font-variant-numeric:tabular-nums;
+  pointer-events:none;transition:opacity var(--t) var(--ease);
+}
+#pageChip:empty{display:none}
+#pageChip span{color:var(--muted);font-weight:500}
+.hud-off #pageChip{opacity:0}
+.hud-off.chip-awake #pageChip{opacity:1}
+#pageChip b{display:inline-block;text-align:right;font-weight:700}
+
+/* ---------- empty state: a pane of glass in page format ---------- */
+#empty{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:48px 16px 72px;transition:opacity var(--t) var(--ease),visibility var(--t)}
+#empty.hide{opacity:0;visibility:hidden;pointer-events:none}
+.sheet-stack{position:relative;width:min(400px,100%);max-height:100%;display:flex}
+.sheet-stack::before,.sheet-stack::after{
+  content:"";position:absolute;left:50%;bottom:-6px;width:52%;height:92%;border-radius:18px;transform-origin:50% 100%;
+  border:var(--hair) solid var(--edge);box-shadow:inset 0 var(--hair) 0 var(--sheen);
+}
+.sheet-stack::before{background:var(--plate-back);transform:translateX(-50%) rotate(22deg)}
+.sheet-stack::after{background:var(--plate-front);transform:translateX(-50%) rotate(-22deg)}
+.sheet{
+  position:relative;z-index:1;width:100%;aspect-ratio:1/1.414;max-height:100%;border-radius:16px;
+  display:flex;flex-direction:column;align-items:flex-start;padding:28px;overflow:hidden;
+}
+.sheet-brand{display:flex;align-items:center;gap:10px;margin-bottom:auto;font-weight:700;font-size:1rem;letter-spacing:-.01em}
+.sheet-brand img{width:36px;height:36px;display:block}
+@media (min-height:441px){ body:not(.has-doc) #bar{display:none} }
+.sheet h1{margin:20px 0 6px;font-size:1.75rem;line-height:1.15;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+.sheet p{margin:0 0 18px;color:var(--muted);font-size:.9375rem}
+.sheet .btn{height:38px;padding:0 16px 0 13px;font-size:.875rem}
+.sheet .btn.quiet{height:32px;margin:8px 0 0 -10px;padding:0 10px;font-size:.8125rem;color:var(--muted)}
+.keys{margin:24px 0 0;width:100%;display:grid;gap:7px;padding-top:16px;border-top:var(--hair) solid var(--edge)}
+.keys div{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.keys dt{color:var(--muted);font-size:.8125rem}
+.keys dd{margin:0;display:flex;gap:3px}
+kbd{font:700 .6875rem/1 "Manrope","Segoe UI",sans-serif;min-width:22px;text-align:center;padding:4px 6px;border-radius:5px;background:var(--kbd);border:var(--hair) solid var(--edge)}
+
+/* ---------- transient layers ---------- */
+#progress{position:fixed;left:0;right:0;top:0;height:2px;z-index:12;opacity:0;pointer-events:none;transition:opacity var(--t) var(--ease)}
+#progress.show{opacity:1}
+#progressBar{height:100%;width:0;background:var(--accent);border-radius:0 2px 2px 0;transition:width var(--t) var(--ease)}
+
+#drop{
+  position:fixed;inset:0;z-index:20;display:flex;opacity:0;visibility:hidden;transition:opacity var(--t) var(--ease),visibility var(--t);align-items:center;justify-content:center;gap:10px;
+  outline:2px solid var(--accent);outline-offset:-2px;font-size:1rem;font-weight:700;pointer-events:none;
+}
+#drop svg{width:22px;height:22px;color:var(--accent)}
+body.dragging #drop{opacity:1;visibility:visible}
+
+#toast{
+  position:fixed;z-index:30;left:50%;bottom:16px;max-width:min(560px,calc(100vw - 32px));padding:10px 16px;border-radius:12px;
+  font-size:.8125rem;font-weight:600;line-height:1.4;text-wrap:pretty;
+  opacity:0;pointer-events:none;transform:translate(-50%,8px);
+  transition:opacity var(--t) var(--ease),transform var(--t) var(--ease);
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.err{background:var(--err-glass);color:var(--err-ink)}
+body.has-prompt #toast{bottom:72px}
+/* the page reading and the notice step above the prompt where they would collide */
+@media (max-width:700px){ body.has-prompt #pageChip{bottom:70px} }
+@media (max-width:560px){ body.has-prompt #pageChip, body.has-prompt #toast{bottom:118px} }
+
+/* Stays until answered, like any notice that needs the reader: it never expires unseen */
+#defaultPrompt{
+  position:fixed;z-index:15;left:50%;bottom:16px;max-width:calc(100vw - 24px);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;padding:6px 6px 6px 16px;border-radius:13px;
+  opacity:0;visibility:hidden;transform:translate(-50%,8px);
+  transition:opacity var(--t) var(--ease),transform var(--t) var(--ease),visibility var(--t);
+}
+body.has-prompt #defaultPrompt{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#defaultText{flex:1 1 auto;font-size:.8125rem;font-weight:600;padding-right:10px;white-space:nowrap}
+@media (max-width:560px){
+  #defaultPrompt{width:calc(100vw - 24px);padding-left:12px}
+  #defaultText{white-space:normal;flex-basis:100%;padding:4px 0}
+}
+
+/* ---------- narrow windows: keep clear of the window controls ---------- */
+@media (max-width:860px){
+  .tab{max-width:150px;min-width:64px}
+  body.has-doc .brand span{display:none}   /* the logo stays: the room goes to the tabs */
+  body.has-doc .brand{padding-right:0}
+}
+@media (max-width:680px){
+  #bar{left:8px;transform:none;max-width:calc(100vw - 160px)}
+  .tab{max-width:110px;min-width:52px}
+  .hud-off #bar{transform:translateY(calc(-100% - 8px))}
+  .brand span{display:none}
+  .brand{padding-right:0}
+  .btn.primary span{display:none}
+  #bar .btn.primary{padding:0;width:32px;gap:0}
+  .sep{margin:0 3px}
+}
+@media (max-height:600px){
+  .sheet{aspect-ratio:auto}
+  .keys{display:none}
+  .sheet-brand{margin-bottom:0}
+}
+@media (max-height:440px){
+  .sheet{padding:18px}
+  .sheet-brand{display:none}
+  .sheet h1{margin-top:0}
+}
+
+/* ---------- system preferences ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important}
+}
+@media (prefers-reduced-transparency:reduce){
+  #bar,#winGlass,#filo,#pageChip,.sheet,#toast,#drop{
+    background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+}
+@media (forced-colors:active){
+  #bar,#winGlass,#filo,#pageChip,.sheet,#toast,#drop{border:1px solid CanvasText}
+}

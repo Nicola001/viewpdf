@@ -1,0 +1,31 @@
+[package]
+name = "viewpdf"
+version = "1.0.0"
+description = "ViewPDF"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# no brotli compression of the page files inside the exe: they are read as they are at
+# every start (pdfium.wasm alone is 4 MB); the installer compresses them anyway
+tauri = { version = "2", default-features = false, features = ["wry", "common-controls-v6", "dynamic-acl"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-dialog = "2"
+serde_json = "1"
+winreg = "0.55"
+# the WebView2 shared-memory path for PDF bytes (the same versions Tauri itself uses)
+webview2-com = "0.39"
+windows-core = "0.62"
+
+[features]
+# test hooks (zoom, body classes, default-app answer, remote debugging): never in a release
+prove = []
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

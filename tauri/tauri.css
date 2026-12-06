@@ -1,0 +1,36 @@
+/* ViewPDF on Tauri: only what differs from the Electron build.
+   Without a system frame the window buttons are part of the page, on the glass pane
+   in the top right corner where Electron's title bar overlay put them. */
+#winGlass{width:138px;height:48px;display:flex;justify-content:flex-end;overflow:hidden}
+.wc{display:flex}
+.wc button{
+  width:46px;height:48px;display:flex;align-items:center;justify-content:center;
+  border:0;padding:0;background:transparent;color:var(--ink);cursor:default;
+  font:10px "Segoe Fluent Icons","Segoe MDL2 Assets";
+  transition:background-color var(--t) var(--ease);
+}
+.wc button:hover{background:var(--hover)}
+.wc button:active{background:var(--press)}
+.wc .wc-close:hover{background:#C42B1C;color:#fff}
+.wc .wc-close:active{background:#B3271A;color:#fff}
+.wc button:focus-visible{outline-offset:-2px}
+/* full screen: like Electron, no window buttons */
+body.fs #winGlass{display:none}
+@media (forced-colors:active){ .wc button{color:ButtonText} .wc button:hover{background:Highlight;color:HighlightText} }
+
+/* The glass without the blur. With no GPU (main.rs, --disable-gpu) the CPU redrew the
+   blurred page behind the bar at every frame of a scroll: ~11% of the CPU of scrolling
+   (measured 06/12/2026). A semi-opaque fill instead, a little denser than the blurred
+   one so the tabs stay readable over the page. Turned off transparency in Windows
+   still gets the solid fill of styles.css. */
+:root{--glass-cpu:rgba(245,247,250,.9)}
+@media (prefers-color-scheme:dark){ :root{--glass-cpu:rgba(17,21,29,.88)} }
+@media not (prefers-reduced-transparency:reduce){
+  #bar,#winGlass,#pageChip,.sheet,#toast,#drop,#defaultPrompt{
+    background:var(--glass-cpu);-webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+}
+
+/* A document on its way (bridge.js): the empty-state card stays hidden meanwhile, so it
+   doesn't flash up for a moment before the document */
+body.in-arrivo #empty{visibility:hidden;transition:none}
