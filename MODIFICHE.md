@@ -79,6 +79,9 @@ Le modifiche sono in ordine di data, una per riga. Dove c'è stata una misura, i
 48. La scheda vuota non lampeggia più mentre arriva un PDF.
 49. **Vetro senza sfocatura**: **−12% di CPU** durante lo scorrimento, con la stessa fluidità.
 
+## 19/12/2026 — Solo Tauri su GitHub
+50. Tolta dal repository la versione Electron: il progetto continua solo con Tauri. Le voci e le misure su Electron qui sotto e sopra restano come storia.
+
 ---
 
 # Confronti e statistiche
@@ -194,8 +197,6 @@ Ce ne sono quattro (motore sul thread della pagina, worker che scarica da sé il
 | **ViewPDF Tauri installato** (quello in uso) | `C:\Program Files\ViewPDF\Tauri\ViewPDF.exe` |
 | Installer Tauri attuale | `C:\Users\ngiov\OneDrive\Documenti\viewpdf\dist-tauri\ViewPDF Tauri Setup 1.0.0.exe` |
 | Installer Tauri di prima (backup) | stessa cartella `dist-tauri`, file `... - prima dei pezzi.exe`, `... - prima dei ritocchi di avvio.exe`, `... - prima dell'avvio rapido.exe` |
-| ViewPDF Electron installato | `C:\Program Files\ViewPDF\App\ViewPDF.exe` |
-| Installer Electron | `C:\Users\ngiov\OneDrive\Documenti\viewpdf\dist\ViewPDF Setup 1.0.0.exe` |
 
 ---
 

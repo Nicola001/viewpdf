@@ -3,8 +3,8 @@
 // safety fallback for when the worker fails: it lives in motore.js, loaded only then, so
 // this script stays small and the window is ready sooner (compiling the 270 KB of
 // PDFium's glue at every start used to hold the page up).
-// The wasm binary is NOT bundled: main reads pdfium.wasm from disk and hands the
-// bytes over IPC (works under file:// where fetch is blocked, and under strict CSP).
+// The wasm binary is NOT bundled: it is a file of its own, and tauri/bridge.js
+// hands it over.
 
 (function () {
   "use strict";
@@ -89,7 +89,7 @@
   }
   ["pointerdown", "keydown", "wheel"].forEach(ev => window.addEventListener(ev, dismissToast, { passive: true, capture: true }));
 
-  // ---------- wasm binary (read once by main, shared by worker and fallback) ----------
+  // ---------- wasm binary (read once, shared by worker and fallback) ----------
   let wasmBytes = null;
   async function getWasm(){
     if(wasmBytes) return wasmBytes;

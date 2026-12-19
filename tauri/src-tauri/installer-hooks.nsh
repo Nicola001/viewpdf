@@ -1,7 +1,6 @@
 ; Registers ViewPDF (Tauri build) as a PDF application, so Windows gives it its own
-; page under Settings > Apps > Default apps, as build/installer.nsh does for the
-; Electron build. Windows itself decides the default: this only makes ViewPDF eligible.
-; The names (ViewPDFTauri.File, ViewPDFTauri) differ from the Electron build's, so
+; page under Settings > Apps > Default apps. Windows itself decides the default: this only makes ViewPDF eligible.
+; The names (ViewPDFTauri.File, ViewPDFTauri) differ from the old Electron build's, so
 ; installing or removing one never touches the other. The name shown is "ViewPDF".
 !macro NSIS_HOOK_POSTINSTALL
   WriteRegStr SHCTX "Software\Classes\.pdf\OpenWithProgids" "ViewPDFTauri.File" ""

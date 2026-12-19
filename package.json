@@ -3,65 +3,18 @@
   "version": "1.0.0",
   "description": "ViewPDF",
   "author": "Nicola",
-  "main": "main.js",
   "scripts": {
     "prebuild": "node scripts/prebuild.js",
     "build": "esbuild src/app.js --bundle --format=iife --outfile=renderer.js --platform=browser --legal-comments=none && esbuild src/worker.js --bundle --format=iife --outfile=worker.js --platform=browser --legal-comments=none && esbuild src/motore.js --bundle --format=iife --outfile=motore.js --platform=browser --legal-comments=none",
-    "start": "npm run build && electron .",
-    "dist": "npm run build && electron-builder --win nsis"
+    "dist": "powershell -NoProfile -ExecutionPolicy Bypass -File tauri/compila.ps1"
   },
   "devDependencies": {
     "@fontsource-variable/manrope": "^5.3.0",
     "@hyzyla/pdfium": "^2.1.13",
-    "electron": "^45.6.1",
-    "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2"
   },
-  "build": {
-    "appId": "com.nicola.pdfview",
-    "productName": "ViewPDF",
-    "files": [
-      "main.js",
-      "preload.js",
-      "renderer.js",
-      "motore.js",
-      "worker.js",
-      "pdfium.wasm",
-      "viewer.html",
-      "styles.css",
-      "logo.svg",
-      "icon-192.png",
-      "fonts/**"
-    ],
-    "fileAssociations": [
-      {
-        "ext": "pdf",
-        "name": "ViewPDF.File",
-        "description": "Documento PDF",
-        "role": "Viewer",
-        "icon": "build/icon.ico"
-      }
-    ],
-    "win": {
-      "target": "nsis",
-      "icon": "build/icon.ico"
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": true,
-      "allowToChangeInstallationDirectory": true,
-      "deleteAppDataOnUninstall": true
-    },
-    "electronLanguages": [
-      "it",
-      "en-US"
-    ]
-  },
   "allowScripts": {
-    "electron@45.6.1": true,
     "esbuild@0.28.2": true
   },
-  "overrides": {
-    "tar": "^8.1.3"
-  }
+  "private": true
 }

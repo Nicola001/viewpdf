@@ -35,7 +35,7 @@ function ensureLib(){
           } })]);
         }finally{ clearTimeout(timer); }
       }
-      // an address: compiled while it downloads; bytes (Electron): compiled as they are
+      // an address: compiled while it downloads; bytes: compiled as they are
       else lib = await PDFiumLibrary.init(wasm.url ? { wasmUrl: wasm.url } : { wasmBinary: wasm });
       return lib;
     })();

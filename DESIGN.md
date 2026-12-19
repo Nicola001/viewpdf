@@ -359,7 +359,7 @@ Risposta alla finestra, partendo da un minimo di 480×360:
 
 La profondità è ottica: un vetro sfocato su un fondo che si muove. Ogni superficie flottante è la stessa ricetta, cioè riempimento traslucido, `backdrop-filter: blur(18px) saturate(150%)`, bordo a un pixel fisico, riflesso interno in alto e un'ombra morbida che pende verso il basso. Non esiste una scala di elevazioni: l'ordine di sovrapposizione è dato dallo strato, e il documento ha una sua ombra da foglio. Le lastre colorate dietro la lastra vuota sono l'unico gradiente su superficie e riprendono i colori del marchio; il loro blu traspare attraverso il vetro.
 
-**Variante Tauri (06/12/2026).** La versione Tauri disegna senza scheda video, quindi la sfocatura la ricalcolerebbe il processore a ogni fotogramma di scorrimento (misurato: il 12% della CPU dello scorrimento). Lì il vetro è senza `backdrop-filter`, con un riempimento più coprente (`rgba(245,247,250,.9)` chiaro, `rgba(17,21,29,.88)` scuro, in `tauri/tauri.css`); bordo, riflesso e ombra restano uguali. La versione Electron tiene la ricetta con sfocatura.
+**Vetro senza sfocatura (06/12/2026).** L'app disegna senza scheda video, quindi la sfocatura la ricalcolerebbe il processore a ogni fotogramma di scorrimento (misurato: il 12% della CPU dello scorrimento). Il vetro è quindi senza `backdrop-filter`, con un riempimento più coprente (`rgba(245,247,250,.9)` chiaro, `rgba(17,21,29,.88)` scuro, in `tauri/tauri.css`); bordo, riflesso e ombra restano uguali.
 
 ### Shadow Vocabulary
 - **Vetro** (`box-shadow: inset 0 var(--hair) 0 var(--sheen), 0 10px 26px -12px var(--shadow)`): tutte le lastre, una sola ricetta.

@@ -1,5 +1,5 @@
-// Assembles tauri/dist from the page the Electron build uses (built first with
-// `npm run build` in the project root), so both versions show the same app.
+// Assembles tauri/dist from the page (built first with `npm run build` in the
+// project root).
 // Changes made here: the bridge and tauri.css are added, and the CSP moves from the
 // <meta> tag to tauri.conf.json, where Tauri adds what its own IPC needs.
 const fs = require("fs"), path = require("path");

@@ -1,40 +1,32 @@
-# ViewPDF (Electron + PDFium)
+# ViewPDF (Tauri + PDFium)
 
-Visualizzatore PDF veloce e minimale. Il rendering usa **PDFium** (lo stesso motore C++ di
-Chrome) compilato in **WebAssembly**, disegnato su canvas dall'app stessa: zoom, adatta e
-scroll sono completamente sotto il nostro controllo — niente scatola nera.
+Visualizzatore PDF per Windows, veloce e minimale. Il rendering usa **PDFium** (lo stesso motore
+C++ di Chrome) compilato in **WebAssembly**, disegnato su canvas dall'app stessa: zoom, adatta e
+scroll sono completamente sotto il nostro controllo, niente scatola nera. La finestra è fatta con
+**Tauri 2** (Rust + WebView2, già presente in Windows 10/11): installer da 2,8 MB.
 
 ## Come funziona
-- `src/app.js` è il viewer (render pigro pagina-per-pagina, zoom/fit/scroll/pinch).
-- `esbuild` impacchetta app e worker; `pdfium.wasm` è un file separato (copiato dal
-  pacchetto in `prebuild`) che il main process legge da disco e passa via IPC:
-  bundle piccoli (~280KB), niente base64, un'unica copia del motore.
-- `main.js` apre la finestra, gestisce associazione `.pdf` / istanza singola, legge i byte
-  del file e li manda al renderer; il drag&drop è letto direttamente nel renderer.
+- `src/app.js` è il viewer (render pigro pagina-per-pagina, zoom/fit/scroll/pinch), `src/worker.js`
+  il motore nel Web Worker, `src/motore.js` quello di riserva.
+- `esbuild` impacchetta questi file; `pdfium.wasm` è un file separato, copiato dal pacchetto
+  in `prebuild`.
+- `tauri/src-tauri/src/main.rs` è il guscio: finestra, istanza singola, file dalla riga di comando,
+  lettura dei PDF, avvio rapido, app predefinita.
 
-## Prerequisiti
-Solo **Node.js** (LTS).
-
-## Sviluppo / prova
+## Compilare
+Servono **Node.js** (LTS), **Rust** e `cargo install tauri-cli`.
 ```
 npm install
-npm start          # builda il renderer e avvia l'app
+npm run dist       # crea dist-tauri\ViewPDF Tauri Setup 1.0.0.exe
 ```
+`npm run dist` esegue `tauri\compila.ps1`. Con `tauri\compila.ps1 -Prove` si ottiene un exe con gli
+agganci di prova e il debug remoto sulla porta 9333: mai distribuirlo.
 
-## Installer Windows
-```
-npm run dist       # builda il renderer e crea dist\ViewPDF Setup 1.0.0.exe
-```
-
-## Versione Tauri (cartella `tauri/`)
-Seconda versione dello stesso programma, con **Tauri 2** al posto di Electron: usa
-WebView2 (già presente in Windows 10/11) invece di portarsi dietro Chromium.
-La pagina è **la stessa** (renderer.js, worker.js, styles.css, viewer.html, PDFium):
-nessun file dell'interfaccia è duplicato. Cambia solo il guscio:
-- `tauri/bridge.js` prende il posto di `preload.js` (definisce `window.pdfview`), disegna
-  i pulsanti della finestra (niente cornice di sistema) e gestisce F11, Esc, Ctrl+W;
-  blocca le scorciatoie del browser (ricarica, stampa, cerca, avanti/indietro).
-- **Lettura a pezzi** (dal 05/12/2026, solo Tauri): PDFium apre il documento con
+## Guscio Tauri (cartella `tauri/`)
+- `tauri/bridge.js` definisce `window.pdfview` per la pagina, disegna i pulsanti della finestra
+  (niente cornice di sistema), gestisce F11, Esc e Ctrl+W e blocca le scorciatoie del browser
+  (ricarica, stampa, cerca, avanti/indietro).
+- **Lettura a pezzi** (dal 05/12/2026): PDFium apre il documento con
   `FPDF_LoadCustomDocument` e chiede i blocchi che gli servono (`src/pezzi.js`, blocchi da
   256 KB, cache comune di 48 MB); il worker li prende con richieste `Range` sincrone da
   `http://vpdf.localhost/<gettone>`, servite da Rust (`apri_a_pezzi`, `servi_pezzo`). Il file
@@ -80,29 +72,20 @@ nessun file dell'interfaccia è duplicato. Cambia solo il guscio:
   mai nel registro. La disinstallazione toglie la voce. Sorgenti di prima in
   `backup-prima-avvio-rapido`, installer di prima in
   `dist-tauri\ViewPDF Tauri Setup 1.0.0 - prima dell'avvio rapido.exe`.
-- **Vetro senza sfocatura** (06/12/2026, solo Tauri, `tauri.css`): senza scheda video la
+- **Vetro senza sfocatura** (06/12/2026, `tauri.css`): senza scheda video la
   sfocatura dietro la barra la ricalcolava la CPU a ogni fotogramma di scorrimento; ora un fondo
   semitrasparente un po' più coprente: **−12% di CPU durante lo scorrimento** (6 giri: 14,8 → 13,0 s),
   stessa fluidità. Con «Effetti di trasparenza» spenti in Windows resta il fondo pieno.
-- `tauri/src-tauri/src/main.rs` fa quello che fa `main.js`: istanza singola, file dalla
-  riga di comando, finestra Apri con più file, lettura dei PDF (solo quelli aperti
-  dall'utente), app predefinita, tema.
 - `tauri/prepara.js` copia la pagina in `tauri/dist`, aggiunge bridge e `tauri.css` e
   sposta il CSP in `tauri.conf.json` (Tauri ci aggiunge ciò che serve al suo IPC).
-- Nomi nel registro diversi (`ViewPDFTauri.File`, `ViewPDFTauri`): le due versioni
-  possono stare installate insieme senza togliersi a vicenda la registrazione.
 - Installer (`tauri/src-tauri/installer.nsi`, generato da `tauri/modello-installer.js` partendo dal
   modello del tauri-bundler usato dalla CLI: dopo ogni aggiornamento di `cargo tauri` va rigenerato):
-  cartella `C:\Program Files\ViewPDF\Tauri` (accanto a `App` della versione Electron) e
-  collegamenti / voce in Programmi chiamati "ViewPDF Tauri", così non sostituiscono quelli
-  "ViewPDF" della versione Electron.
+  cartella `C:\Program Files\ViewPDF\Tauri`, collegamenti e voce in Programmi «ViewPDF Tauri». Nel
+  registro usa `ViewPDFTauri.File` e `ViewPDFTauri`.
 - Sicurezza (collaudata il 05/12/2026): la pagina legge solo i file aperti dall'utente, non può
   navigare altrove, aprire finestre, scaricare file (`on_download` → no) né usare comandi di
   finestra non elencati in `capabilities/default.json`; niente DevTools né porta di debug fuori
   dalla build `-Prove`.
-- Prerequisiti in più: Rust e `cargo install tauri-cli`. Compilare con
-  `tauri\compila.ps1` (installer) o `tauri\compila.ps1 -Prove` (exe con gli agganci di
-  prova e il debug remoto sulla porta 9333: mai distribuirlo).
 
 ## Funzioni
 - **Schede**: ogni PDF aperto è una scheda nella barra di vetro (riga di comando, doppio
@@ -126,8 +109,8 @@ nessun file dell'interfaccia è duplicato. Cambia solo il guscio:
 - **Posizione stabile**: zoom, Adatta e ridimensionamento della finestra tengono fermo il
   punto del documento che si sta leggendo, a qualsiasi pagina.
 - Doppio clic: alterna fra "adatta alla larghezza" e il doppio, sul punto cliccato.
-- F11 schermo intero (Esc per uscire), Ctrl+W chiude la scheda. Il menu predefinito di Electron è
-  rimosso: Ctrl+R non ricarica più la finestra perdendo il documento.
+- F11 schermo intero (Esc per uscire), Ctrl+W chiude la scheda.
+  Ctrl+R è bloccato: non ricarica la finestra perdendo il documento.
 - Tocco: un dito scorre in entrambe le direzioni, due dita ingrandiscono.
 
 
@@ -162,16 +145,16 @@ volte) ricaricando la scheda in vista (le altre si ricaricano quando le apri); s
 - Il wrapper chiude la pagina nativa dopo ogni `render()`: mai cachare gli oggetti
   `PDFiumPage` (use-after-free) — si richiama `getPage()` a ogni render.
 - DPR limitato a 2 e budget pixel per canvas: nitidezza alta senza tele enormi.
-- Sicurezza: sandbox, contextIsolation, niente node nel renderer, popup negati, navigazioni
-  esterne bloccate, CSP con `wasm-unsafe-eval` (necessario per il WebAssembly di PDFium).
+- Sicurezza: popup, download e navigazioni esterne bloccati, CSP con `wasm-unsafe-eval`
+  (necessario per il WebAssembly di PDFium).
 
 ## Interfaccia
 - Il documento occupa tutta la finestra; i comandi stanno su una barra di vetro che si ritira a un filo dopo 2 s senza movimenti e torna al movimento del mouse, al tocco o alla tastiera. I tasti di lettura (PagSu/PagGiù, frecce, Spazio) e la rotella non la richiamano.
 - Tema chiaro o scuro dal sistema. Il sistema visivo è descritto in `DESIGN.md`, il prodotto in `PRODUCT.md`.
-- Font incluso nel pacchetto: Manrope (licenza OFL, `fonts/OFL.txt`). Marchio: `logo.svg`; le icone in `build/` si generano da lì.
+- Font incluso nel pacchetto: Manrope (licenza OFL, `fonts/OFL.txt`). Marchio: `logo.svg`; le icone in `tauri/src-tauri/icons/` si generano da lì.
 
 ## App predefinita per i PDF
-Windows consente solo all'utente di scegliere l'app predefinita. Se ViewPDF non lo è, mostra un avviso che apre la sua pagina nelle Impostazioni di Windows; lì si clicca su `.pdf` e si sceglie ViewPDF. `build/installer.nsh` registra l'app in `RegisteredApplications`. L'installazione è per tutti gli utenti (`perMachine`): su Windows build 26300 la registrazione per singolo utente non compare nelle Impostazioni.
+Windows consente solo all'utente di scegliere l'app predefinita. Se ViewPDF non lo è, mostra un avviso che apre la sua pagina nelle Impostazioni di Windows; lì si clicca su `.pdf` e si sceglie ViewPDF. `tauri/src-tauri/installer-hooks.nsh` registra l'app in `RegisteredApplications`. L'installazione è per tutti gli utenti (`perMachine`): su Windows build 26300 la registrazione per singolo utente non compare nelle Impostazioni.
 
-## Variabili di prova (solo sviluppo)
-`PDFVIEW_TEST_DEFAULT=no|yes` (stato simulato dell'app predefinita), `PDFVIEW_TEST_THEME=dark|light`, `PDFVIEW_TEST_CLASS=hud-hold dragging` (tiene ferma la barra, mostra l'overlay), `PDFVIEW_TEST_ZOOM=5` (zoom e panoramica automatici). Per provare la versione di sviluppo con l'app installata aperta: `--user-data-dir=%TEMP%\viewpdf-dev`.
+## Variabili di prova (solo build `-Prove`)
+`PDFVIEW_TEST_DEFAULT=no|yes` (stato simulato dell'app predefinita), `PDFVIEW_TEST_CLASS=hud-hold dragging` (tiene ferma la barra, mostra l'overlay), `PDFVIEW_TEST_ZOOM=5` (zoom e panoramica automatici), `PDFVIEW_TEST_PEZZI_ROTTI` (fa fallire la lettura a pezzi).

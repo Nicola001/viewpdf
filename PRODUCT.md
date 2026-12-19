@@ -16,7 +16,7 @@ Visualizzatore PDF per Windows che si apre all'istante e non si mette mai in mez
 
 ## Positioning
 
-Stesso motore di Chrome (PDFium) compilato in WebAssembly e incluso nell'app, con rendering in un thread separato e "a finestra" ad alto zoom: compatibilità totale con qualsiasi PDF, interfaccia che non si blocca mai, memoria che resta costante anche al 600%. Zero dipendenze a runtime, un unico installer da 115 MB.
+Stesso motore di Chrome (PDFium) compilato in WebAssembly e incluso nell'app, con rendering in un thread separato e "a finestra" ad alto zoom: compatibilità totale con qualsiasi PDF, interfaccia che non si blocca mai, memoria che resta costante anche al 600%. Zero dipendenze a runtime, un unico installer da 2,8 MB.
 
 ## Operating Context
 
@@ -27,8 +27,8 @@ Stesso motore di Chrome (PDFium) compilato in WebAssembly e incluso nell'app, co
 
 ## Capabilities and Constraints
 
-- Electron 44, renderer sandboxato con contextIsolation, pagina servita da `file://` con CSP stretta (`connect-src 'none'`, niente font o risorse remote: i font devono essere di sistema o inclusi nel pacchetto).
-- Rendering: worker con PDFium, OffscreenCanvas per pagina, bundle `renderer.js` ~290 KB; `pdfium.wasm` esterno letto dal main.
+- Tauri 2 su WebView2, pagina con CSP stretta (solo risorse dell'app e il suo canale interno, niente font o risorse remote: i font devono essere di sistema o inclusi nel pacchetto).
+- Rendering: worker con PDFium, OffscreenCanvas per pagina, bundle `renderer.js` ~51 KB; `pdfium.wasm` esterno, passato in memoria condivisa.
 - Funzioni: apri (dialogo, Ctrl+O, drag&drop, associazione), zoom − / % / + e Adatta (Ctrl+0), pinch, rotella, progress bar all'apertura, toast per errori e file grandi.
 - Non esistono ancora: selezione testo, ricerca, miniature, stampa, annotazioni, navigazione per pagina. Qualsiasi controllo per queste funzioni sarebbe una promessa non mantenuta.
 - Terminologia in italiano: "Apri", "Adatta", "Riduci", "Ingrandisci".

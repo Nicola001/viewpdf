@@ -1,6 +1,6 @@
-/* ViewPDF on Tauri: only what differs from the Electron build.
+/* ViewPDF on Tauri: what the window needs on top of styles.css.
    Without a system frame the window buttons are part of the page, on the glass pane
-   in the top right corner where Electron's title bar overlay put them. */
+   in the top right corner. */
 #winGlass{width:138px;height:48px;display:flex;justify-content:flex-end;overflow:hidden}
 .wc{display:flex}
 .wc button{
@@ -14,7 +14,7 @@
 .wc .wc-close:hover{background:#C42B1C;color:#fff}
 .wc .wc-close:active{background:#B3271A;color:#fff}
 .wc button:focus-visible{outline-offset:-2px}
-/* full screen: like Electron, no window buttons */
+/* full screen: no window buttons */
 body.fs #winGlass{display:none}
 @media (forced-colors:active){ .wc button{color:ButtonText} .wc button:hover{background:Highlight;color:HighlightText} }
 

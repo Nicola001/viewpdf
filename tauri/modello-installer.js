@@ -3,7 +3,8 @@
 //   node modello-installer.js <tauri-bundler>/src/bundle/windows/nsis
 // (the crate source is in ~/.cargo/registry/src/*/tauri-bundler-<version> after
 // `cargo install tauri-cli`; the version is in tauri-cli's Cargo.lock).
-// Two changes, both so the Tauri build can sit next to the Electron one:
+// Two changes, both so this build can sit next to the old Electron one (no longer in this
+// repository) where that is still installed:
 //  1. default folder C:\Program Files\ViewPDF\Tauri, next to the Electron build's \App
 //     (and not C:\Program Files\ViewPDF\ViewPDF.exe, where this PC's Windows keeps an
 //     old long name for the program);

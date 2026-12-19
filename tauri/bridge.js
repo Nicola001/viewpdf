@@ -1,7 +1,6 @@
-// ViewPDF on Tauri. The page is the same one the Electron build shows; this file
-// stands in for preload.js and for what main.js did in the page's name: it defines
+// The page's side of the Tauri shell (main.rs is the other one): it defines
 // window.pdfview before renderer.js runs, draws the window buttons, and handles the
-// keys Electron's menu used to handle (F11, Esc, Ctrl+W).
+// window's own keys (F11, Esc, Ctrl+W).
 (() => {
   "use strict";
   const T = window.__TAURI__;
@@ -173,7 +172,7 @@
     const k = e.key, ctrl = e.ctrlKey || e.metaKey;
     if(k === "F11"){ e.preventDefault(); setFullscreen(!fullscreen); return; }
     if(k === "Escape" && fullscreen){
-      e.preventDefault(); e.stopImmediatePropagation();   // as in Electron: Esc only leaves full screen
+      e.preventDefault(); e.stopImmediatePropagation();   // Esc only leaves full screen
       setFullscreen(false);
       return;
     }
@@ -187,14 +186,14 @@
       e.preventDefault();
     }
   }, true);
-  // Electron shows no context menu; WebView2 would show the browser's
+  // WebView2 would show the browser's context menu
   window.addEventListener("contextmenu", e => e.preventDefault());
   // the mouse's side buttons would go back and forward
   window.addEventListener("mouseup", e => { if(e.button === 3 || e.button === 4) e.preventDefault(); });
 
   // ---------- window frame ----------
-  // The window has no system frame: the buttons sit on the same pane of glass that
-  // Electron's title bar overlay used, and the empty parts of the top move the window.
+  // The window has no system frame: the buttons sit on a pane of glass in the
+  // top right corner, and the empty parts of the top move the window.
   const ICON = { min: "", max: "", restore: "", close: "" };
   function frame(){
     const glass = document.getElementById("winGlass");
@@ -229,10 +228,10 @@
     };
     win.onResized(() => { sync(); syncFs(); });
     sync();
-    // the taskbar shows the window title: Electron took it from the page, here it is copied
+    // the taskbar shows the window title: it is copied from the page
     const title = document.querySelector("title");
     new MutationObserver(() => win.setTitle(document.title || "ViewPDF")).observe(title, { childList: true, characterData: true, subtree: true });
-    // what Electron marked -webkit-app-region:drag (buttons and tabs stay clickable)
+    // the parts that move the window (buttons and tabs stay clickable)
     for(const sel of ["#dragStrip", "#winGlass", "#bar", "#bar .brand", "#bar .brand img", "#bar .brand span", "#bar .doc-controls", "#bar .sep"]){
       document.querySelectorAll(sel).forEach(el => el.setAttribute("data-tauri-drag-region", ""));
     }

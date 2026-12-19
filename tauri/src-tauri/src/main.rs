@@ -1,5 +1,5 @@
-// ViewPDF on Tauri: what main.js does in the Electron build. The page (renderer.js,
-// worker.js, PDFium in WebAssembly) is the same; WebView2 replaces Chromium.
+// ViewPDF: the window, the files and Windows around the page (renderer.js, worker.js,
+// PDFium in WebAssembly), which runs in WebView2.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::collections::{HashMap, HashSet};
@@ -17,7 +17,7 @@ use winreg::RegKey;
 
 const MAX_BYTES: u64 = 500 * 1024 * 1024; // hard limit: don't even read bigger files
 const SNOOZE_MS: u128 = 30 * 24 * 60 * 60 * 1000; // "Non ora" stays quiet for 30 days
-// The names this build registers in Windows. They differ from the Electron build's
+// The names this build registers in Windows. They differ from the old Electron build's
 // (ViewPDF.File / ViewPDF), so the two can be installed together without one
 // removing the other's registration.
 const PROGID: &str = "ViewPDFTauri.File";
@@ -423,7 +423,7 @@ fn crea_finestra(app: &AppHandle, visibile: bool) -> tauri::Result<()> {
         .visible(visibile) // hidden when started for the quick start (--sfondo)
         .inner_size(1100.0, 800.0)
         .min_inner_size(480.0, 360.0)
-        .center() // as Electron does
+        .center()
         .decorations(false)
         .shadow(true)
         .background_color(fondo(tema_scuro()))
